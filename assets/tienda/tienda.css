@@ -13,31 +13,14 @@
 
 /* ── cabecera ── */
 .fxt-hero {
+    /* sin color base: detrás está el cielo animado (assets/js/cielo.js) */
     position: relative; padding: 112px 0 22px; overflow: hidden;
     background:
-        radial-gradient(40% 60% at 14% 20%, rgba(47,107,52,.75) 0%, transparent 70%),
-        radial-gradient(36% 50% at 50% 0%, rgba(78,138,46,.5) 0%, transparent 70%),
-        radial-gradient(30% 50% at 88% 18%, rgba(201,138,44,.45) 0%, transparent 70%),
-        linear-gradient(180deg, #0f1c13 0%, var(--bg-primary) 100%);
+        radial-gradient(40% 60% at 14% 20%, rgba(47,107,52,.7) 0%, transparent 70%),
+        radial-gradient(36% 50% at 50% 0%, rgba(78,138,46,.42) 0%, transparent 70%),
+        radial-gradient(30% 50% at 88% 18%, rgba(201,138,44,.4) 0%, transparent 70%);
 }
-.fxt-hero::before {
-    /* estrellas pixeladas */
-    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
-    background-image:
-        radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#d9f5b8 1px, transparent 1.5px);
-    background-size: 140px 120px, 230px 190px; background-position: 20px 30px, 90px 70px;
-    -webkit-mask-image: linear-gradient(#000 40%, transparent 90%); mask-image: linear-gradient(#000 40%, transparent 90%);
-}
-.fxt-hero::after {
-    /* nubes en bloques */
-    content: ""; position: absolute; left: 0; right: 0; top: 96px; height: 120px; pointer-events: none; opacity: .18;
-    background:
-        linear-gradient(#cfe3bf, #cfe3bf) 66% 70px / 90px 26px no-repeat, linear-gradient(#cfe3bf, #cfe3bf) calc(66% + 18px) 54px / 54px 18px no-repeat,
-        linear-gradient(#cfe3bf, #cfe3bf) 50% 4px / 110px 30px no-repeat, linear-gradient(#cfe3bf, #cfe3bf) calc(50% + 22px) -12px / 62px 18px no-repeat,
-        linear-gradient(#cfe3bf, #cfe3bf) 86% 60px / 80px 22px no-repeat, linear-gradient(#cfe3bf, #cfe3bf) calc(86% + 16px) 46px / 46px 16px no-repeat;
-}
-body.light-mode .fxt-hero { background: radial-gradient(40% 60% at 14% 20%, #cfe3bf 0%, transparent 70%), radial-gradient(30% 50% at 88% 18%, #f3d9a8 0%, transparent 70%), var(--bg-primary); }
-body.light-mode .fxt-hero::before { opacity: 0; }
+body.light-mode .fxt-hero { background: radial-gradient(40% 60% at 14% 20%, rgba(207,227,191,.8) 0%, transparent 70%), radial-gradient(30% 50% at 88% 18%, rgba(243,217,168,.8) 0%, transparent 70%); }
 .fxt-hero-inner { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
 .fxt-pixel { font: 700 16px/1 var(--pixel); letter-spacing: .14em; text-transform: uppercase; color: #ffc23a; }
 .fxt-hero h1 {
@@ -356,7 +339,6 @@ body.light-mode .fxt-get { color: #fff; box-shadow: 0 5px 0 #285c1d; }
 @media (max-width: 720px) {
     .fxt-wrap { padding-inline: 16px; }
     .fxt-hero { padding-top: 96px; }
-    .fxt-hero::after { display: none; }
     .fxt-tile--big .fxt-art { height: 78%; right: -70px; opacity: .85; }
     .fxt-hero-side { align-items: flex-start; }
     .fxt-toolbar { justify-content: stretch; }
