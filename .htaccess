@@ -5,6 +5,9 @@ RewriteEngine On
 Redirect 301 /privacy  /privacidad
 Redirect 301 /terms    /terminos
 
+# StarFox Launcher ahora es Foxium
+RedirectMatch 301 ^/starfox(/.*)?$ /foxium$1
+
 # Serve .html files for clean URLs (e.g. /apps → /apps.html)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

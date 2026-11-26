@@ -1655,7 +1655,7 @@ body.light-mode .hx-cue { color: var(--text-primary); }
 }
 
 /* ═══════════════════════════════════════════
-   STARFOX LAUNCHER — verde bosque / crema
+   FOXIUM LAUNCHER — verde bosque / crema
 ═══════════════════════════════════════════ */
 body.sfx-page {
     --bg-primary: #0f1c13; --bg-secondary: #13241a; --bg-card: #17291d; --bg-card-hover: #1d3324;
@@ -1697,8 +1697,9 @@ body.light-mode .sfx-hero::after {
 }
 .sfx-hero .sfx-eyebrow { animation: fadeInUp .9s cubic-bezier(.16,1,.3,1) .05s both; }
 
+.sfx-download { scroll-margin-top: 64px; }
 .sfx-download .desktop-promo-inner { max-width: 880px; }
-.sfx-download .hero-desk-carousel { aspect-ratio: 2880 / 1710 !important; }
+.sfx-download .hero-desk-carousel { aspect-ratio: 2720 / 1710 !important; }
 
 .sfx-features { padding-top: 40px; }
 .sfx-title {
@@ -1727,7 +1728,7 @@ body.light-mode .sfx-hero::after {
     .navbar .logo-text { display: none; }
 }
 
-/* StarFox — "Lo que viene" (naranja) y cierre "¿Jugamos?" */
+/* Foxium — "Lo que viene" (naranja) y cierre "¿Jugamos?" */
 .sfx-next {
     position: relative; overflow: hidden;
     min-height: 88vh; padding: 110px 8vw 0;
@@ -1787,7 +1788,7 @@ body.light-mode .sfx-cta-crew { filter: none; }
     .sfx-cta { padding-top: 80px; }
 }
 
-/* StarFox — efecto "Próximamente" al pulsar descargar */
+/* Foxium — efecto "Próximamente" al pulsar descargar */
 .sfx-page .is-soon { border-color: var(--accent-primary); animation: soonPulse .5s ease; }
 .sfx-page .is-soon .win-label, .sfx-page .is-soon .mac-label {
     color: var(--accent-primary); letter-spacing: .06em; font-variant-numeric: tabular-nums;
@@ -1809,3 +1810,22 @@ body.sfx-page.light-mode .is-soon { border-color: #9bd35a; }
 }
 .visit-counter svg { width: 11px; height: 11px; opacity: .8; }
 body.light-mode .visit-counter { background: rgba(0,15,60,0.04); border-color: rgba(0,15,60,0.09); }
+
+/* Foxium — adelanto de la tienda */
+.fxp {
+    max-width: 1240px; margin: 0 auto; padding: 40px 24px 110px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center;
+}
+.fxp-copy .sfx-title { margin-bottom: 14px; }
+.fxp-copy p { color: var(--text-secondary); font-size: 16px; line-height: 1.6; max-width: 460px; margin-bottom: 28px; }
+.fxp-pill { background: var(--accent-primary); color: #10200f; padding: 14px 34px; font-size: 16px; }
+.fxp-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.fxp-card {
+    display: block; aspect-ratio: 1; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(65% 60% at 50% 45%, #253f2e 0%, #0f1d14 80%);
+    border: 2px solid rgba(0,0,0,.4); box-shadow: 0 4px 0 rgba(0,0,0,.3);
+    transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .2s;
+}
+.fxp-card img { width: 100%; height: 100%; object-fit: contain; }
+.fxp-card:hover { transform: translateY(-4px); border-color: var(--accent-primary); }
+@media (max-width: 860px) { .fxp { grid-template-columns: 1fr; } }

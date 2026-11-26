@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda Foxium — Surcagua Studio</title>
+    <meta name="description" content="Tienda Foxium: alas, armas, emotes, mascotas y más cosméticos para Minecraft, en 3D sobre tu personaje. Consíguelos con FoxCoins en Foxium Launcher.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="apple-touch-icon" href="../assets/logo.png">
+    <link rel="stylesheet" href="../assets/css/main.css?v=2">
+    <link rel="stylesheet" href="../assets/tienda/tienda.css?v=2">
+    <link rel="modulepreload" href="../assets/tienda/visor.js?v=2">
+</head>
+<body class="sfx-page fxt-page">
+
+    <div class="noise-overlay"></div>
+
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="../index.html" class="logo">
+                <div class="logo-icon"><img src="../assets/logoFondo.png" alt="Surcagua Studio"></div>
+                <span class="logo-text">Surcagua Studio</span>
+            </a>
+            <div class="nav-center" id="navLinks">
+                <a href="../index.html" class="nav-link">Inicio</a>
+                <a href="../apps/index.html" class="nav-link">Apps</a>
+                <a href="../soundforia/index.html" class="nav-link">Soundforia</a>
+                <a href="../foxium/index.html" class="nav-link">Foxium Launcher</a>
+                <a href="../tienda/index.html" class="nav-link active">Tienda Foxium</a>
+                <a href="../acerca-de/index.html" class="nav-link">Acerca de</a>
+                <a href="../soporte/index.html" class="nav-link">Soporte</a>
+            </div>
+            <div class="nav-actions">
+                <span class="visit-counter" id="visitCounter" title="Visitas">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span id="visitCount">—</span>
+                </span>
+                <button class="mobile-menu-btn" id="menuBtn" onclick="toggleMenu()" aria-label="Menú">
+                    <div class="hamburger"><span></span><span></span><span></span></div>
+                </button>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+                    <span class="theme-icon" id="themeIcon"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="page-content fxt">
+
+        <header class="fxt-hero">
+            <div class="fxt-wrap fxt-hero-inner">
+                <div class="fxt-hero-copy">
+                    <span class="fxt-pixel">Tienda Foxium</span>
+                    <h1>Viste a tu leyenda.</h1>
+                    <p><b id="fxtTotal">305</b> cosméticos en 3D. Pruébalos aquí sobre tu personaje y consíguelos con FoxCoins en Foxium Launcher.</p>
+                </div>
+                <div class="fxt-hero-side">
+                    <span class="fxt-side-label">Personaje</span>
+                    <div class="fxt-skins" id="fxtSkins" role="radiogroup" aria-label="Personaje"></div>
+                </div>
+            </div>
+            <div class="fxt-wrap fxt-toolbar">
+                <label class="fxt-search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="fxtSearch" placeholder="Buscar..." aria-label="Buscar en la tienda" autocomplete="off">
+                    <span class="fxt-search-cat">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+                        <select id="fxtSearchCat" aria-label="Categoría de la búsqueda"><option value="">Todos los productos</option></select>
+                    </span>
+                </label>
+                <a class="fxt-dl" href="../foxium/index.html#descargar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><polyline points="6 11 12 17 18 11"/><path d="M5 20h14"/></svg>
+                    Descargar launcher
+                </a>
+            </div>
+            <div class="fxt-wrap">
+                <div class="fxt-cats-box" id="fxtCatsBox">
+                    <button type="button" class="fxt-cats-btn fxt-cats-btn--prev" data-dir="-1" aria-label="Ver categorías anteriores"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                    <nav class="fxt-cats" id="fxtCats" aria-label="Categorías"></nav>
+                    <button type="button" class="fxt-cats-btn fxt-cats-btn--next" data-dir="1" aria-label="Ver más categorías"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+            </div>
+        </header>
+
+        <div class="fxt-wrap fxt-view" id="fxtView" aria-live="polite"></div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-left">© 2026 Surcagua. Todos los derechos reservados. Foxium no es un producto oficial de Minecraft ni está aprobado por Mojang o Microsoft.</div>
+            <ul class="footer-links">
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="../foxium/index.html">Foxium Launcher</a></li>
+                <li><a href="../soporte/index.html">Soporte</a></li>
+                <li><a href="../terminos/index.html">Términos</a></li>
+                <li><a href="../privacidad/index.html">Privacidad</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/tienda/catalogo.js?v=2"></script>
+    <script type="module" src="../assets/tienda/tienda.js?v=3"></script>
+</body>
+</html>

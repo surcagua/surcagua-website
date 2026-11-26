@@ -2,6 +2,10 @@
 /privacy    /privacidad    301
 /terms      /terminos      301
 
+# StarFox Launcher ahora es Foxium
+/starfox    /foxium/       301
+/starfox/*  /foxium/:splat 301
+
 # Clean URLs — serve .html files without extension
 /apps           /apps.html           200
 /acerca-de      /acerca-de.html      200
