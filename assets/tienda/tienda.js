@@ -294,7 +294,7 @@ async function vistaItem(id) {
     const col = COLS.find(c => c.ids.includes(id));
     const look = (col ? col.ids.filter(x => x !== id).map(x => POR_ID[x]) : []).filter(Boolean);
     const misma = ITEMS.filter(x => x.cat === i.cat && x.id !== id);
-    const nota = i.nota && !esNuevo(i) ? i.nota : '';
+    const nota = i.nota.replace(/^Nuevo( · )?/, '');   // "Nuevo" ya va en la etiqueta; el resto (temporada, poder de la herramienta) sí
     vista.innerHTML = `
     <div class="fxt-item-head">
         <a class="fxt-back" href="#/c/${i.cat}" aria-label="Volver"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
