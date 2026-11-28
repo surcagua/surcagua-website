@@ -19,7 +19,7 @@ function cargarTextura(url) {
 }
 const modCache = new Map();
 export function cargarModelo(id) {
-    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json`).then(r => r.json()));
+    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=2`).then(r => r.json()));
     return modCache.get(id);
 }
 
@@ -53,6 +53,8 @@ function faceUV(uv) {
     return f;
 }
 
+const caras = c => Array.isArray(c.u) ? boxUV(c.u[0], c.u[1], c.s, c.m) : faceUV(c.u);
+
 // esquinas por cara: [arribaIzq, arribaDer, abajoIzq, abajoDer] vistas desde fuera
 function corners(face, a, b) {
     const [x1, y1, z1] = a, [x2, y2, z2] = b;
@@ -76,7 +78,7 @@ function geometriaHueso(cubes, bonePivot, tw, th) {
         const o = c.o;
         const a = [-(o[0] + sx) - inf, o[1] - inf, o[2] - inf];
         const b = [-o[0] + inf, o[1] + sy + inf, o[2] + sz + inf];
-        const uvMap = Array.isArray(c.u) ? boxUV(c.u[0], c.u[1], c.s, c.m) : faceUV(c.u);
+        const uvMap = c.uvm || caras(c);
         if (c.r) {
             const pv = bbPos(c.pv || [0, 0, 0]);
             m.makeTranslation(pv.x, pv.y, pv.z)
@@ -110,23 +112,67 @@ function geometriaHueso(cubes, bonePivot, tw, th) {
 
 // ── Jugador ──────────────────────────────────────────────────────────────────
 function rigJugador(slim) {
-    const aw = slim ? 3 : 4;
+    const aw = slim ? 3 : 4, y = slim ? 21.5 : 22;
+    const miembro = (n, pv, o, s, u1, u2) => ({ n, p: 'body', pv, c: [{ o, s, u: u1 }, { o, s, u: u2, i: 0.25 }], dobla: true });
     return [
-        { n: 'body', pv: [0, 24, 0], c: [{ o: [-4, 12, -2], s: [8, 12, 4], u: [16, 16] }, { o: [-4, 12, -2], s: [8, 12, 4], u: [16, 32], i: 0.25 }] },
+        { n: 'body', pv: [0, 11.2, 0] },
+        miembro('torso', [0, 24, 0], [-4, 12, -2], [8, 12, 4], [16, 16], [16, 32]),
         { n: 'head', p: 'body', pv: [0, 24, 0], c: [{ o: [-4, 24, -4], s: [8, 8, 8], u: [0, 0] }, { o: [-4, 24, -4], s: [8, 8, 8], u: [32, 0], i: 0.5 }] },
-        { n: 'rightArm', p: 'body', pv: [-5, slim ? 21.5 : 22, 0], c: [{ o: [-4 - aw, 12, -2], s: [aw, 12, 4], u: [40, 16] }, { o: [-4 - aw, 12, -2], s: [aw, 12, 4], u: [40, 32], i: 0.25 }] },
-        { n: 'leftArm', p: 'body', pv: [5, slim ? 21.5 : 22, 0], c: [{ o: [4, 12, -2], s: [aw, 12, 4], u: [32, 48] }, { o: [4, 12, -2], s: [aw, 12, 4], u: [48, 48], i: 0.25 }] },
-        { n: 'rightLeg', p: 'body', pv: [-1.9, 12, 0], c: [{ o: [-3.9, 0, -2], s: [4, 12, 4], u: [0, 16] }, { o: [-3.9, 0, -2], s: [4, 12, 4], u: [0, 32], i: 0.25 }] },
-        { n: 'leftLeg', p: 'body', pv: [1.9, 12, 0], c: [{ o: [-0.1, 0, -2], s: [4, 12, 4], u: [16, 48] }, { o: [-0.1, 0, -2], s: [4, 12, 4], u: [0, 48], i: 0.25 }] },
+        miembro('right_arm', [-5, y, 0], [-4 - aw, 12, -2], [aw, 12, 4], [40, 16], [40, 32]),
+        miembro('left_arm', [5, y, 0], [4, 12, -2], [aw, 12, 4], [32, 48], [48, 48]),
+        miembro('right_leg', [-1.9, 12, 0], [-3.9, 0, -2], [4, 12, 4], [0, 16], [0, 32]),
+        miembro('left_leg', [1.9, 12, 0], [-0.1, 0, -2], [4, 12, 4], [16, 48], [0, 48]),
     ];
+}
+// Cada extremidad (y el torso) va en dos prismas que se juntan en la articulación: el de abajo cuelga del hueso `<n>_bend`
+function articular(grupos, b, mat) {
+    const g = grupos[b.n], pv = g.userData.pivot, c0 = b.c[0];
+    const nudo = v3(-(c0.o[0] + c0.s[0] / 2), c0.o[1] + c0.s[1] / 2, 0);
+    const abajo = new THREE.Group();
+    abajo.position.copy(nudo).sub(pv); g.add(abajo);
+    abajo.userData = { pivot: nudo, rot0: new THREE.Euler(0, 0, 0, 'ZYX'), pos0: abajo.position.clone() };
+    grupos[b.n + '_bend'] = abajo;
+    const mitades = [true, false].map(arriba => {
+        const cubos = b.c.map(c => {
+            const uvm = {};
+            for (const [cara, [u0, v0, u1, v1]] of Object.entries(caras(c))) {
+                const medio = (v0 + v1) / 2;
+                if (cara === 'up' || cara === 'down') { if ((cara === 'up') === arriba) uvm[cara] = [u0, v0, u1, v1]; }
+                else uvm[cara] = arriba ? [u0, v0, u1, medio] : [u0, medio, u1, v1];
+            }
+            return { ...c, uvm };
+        });
+        const origen = arriba ? pv : nudo;
+        const geo = geometriaHueso(cubos, origen, 64, 64);
+        const pos = geo.attributes.position, junta = [];
+        // vértices del extremo que toca la articulación: el borde de abajo de la mitad de arriba y viceversa
+        const bordes = b.c.map(c => (arriba ? c.o[1] - (c.i || 0) : c.o[1] + c.s[1] + (c.i || 0)) - origen.y);
+        for (let i = 0; i < pos.count; i++) if (bordes.some(y => Math.abs(pos.getY(i) - y) < 1e-3)) junta.push(i);
+        (arriba ? g : abajo).add(new THREE.Mesh(geo, mat));
+        return { pos, junta, origen };
+    });
+    return { abajo, nudo, mitades };
+}
+// Corte a inglete en la articulación (model_scene.dart): doblada, no queda hueco por fuera ni se ven tapas
+function doblar({ abajo, nudo, mitades }) {
+    const n = v3(0, 1, 0).applyQuaternion(abajo.quaternion).add(v3(0, 1, 0)).normalize();
+    const nl = n.clone().applyQuaternion(abajo.quaternion.clone().invert());
+    mitades.forEach(({ pos, junta, origen }, k) => {
+        const m = k ? nl : n;
+        for (const i of junta) {
+            const x = pos.getX(i) + origen.x, z = pos.getZ(i) + origen.z;
+            pos.setY(i, nudo.y - (m.x * (x - nudo.x) + m.z * (z - nudo.z)) / Math.max(m.y, 0.2) - origen.y);
+        }
+        pos.needsUpdate = true;
+    });
 }
 const ALIAS = {
     head: 'head', armorhead: 'head', helmet: 'head',
-    body: 'body', torso: 'body', armorbody: 'body', armorwaist: 'body', chestplate: 'body',
-    rightarm: 'rightArm', right_arm: 'rightArm', armorrightarm: 'rightArm',
-    leftarm: 'leftArm', left_arm: 'leftArm', armorleftarm: 'leftArm',
-    rightleg: 'rightLeg', right_leg: 'rightLeg', armorrightleg: 'rightLeg', armorrightboot: 'rightLeg',
-    leftleg: 'leftLeg', left_leg: 'leftLeg', armorleftleg: 'leftLeg', armorleftboot: 'leftLeg',
+    body: 'torso', torso: 'torso', armorbody: 'torso', armorwaist: 'torso', chestplate: 'torso',
+    rightarm: 'right_arm', right_arm: 'right_arm', armorrightarm: 'right_arm',
+    leftarm: 'left_arm', left_arm: 'left_arm', armorleftarm: 'left_arm',
+    rightleg: 'right_leg', right_leg: 'right_leg', armorrightleg: 'right_leg', armorrightboot: 'right_leg',
+    leftleg: 'left_leg', left_leg: 'left_leg', armorleftleg: 'left_leg', armorleftboot: 'left_leg',
 };
 const alias = n => ALIAS[n.toLowerCase()];
 
@@ -149,7 +195,7 @@ function construir(bones, tw, th, mat, anclar) {
         const pv = bbPos(b.pv);
         g.userData = { pivot: pv, rot0: bbRot(b.r), pos0: null };
         g.rotation.copy(g.userData.rot0);
-        if (b.c?.length) {
+        if (b.c?.length && !b.dobla) {
             const mesh = new THREE.Mesh(geometriaHueso(b.c, pv, tw, th), mat);
             g.add(mesh);
         }
@@ -167,110 +213,34 @@ function construir(bones, tw, th, mat, anclar) {
 }
 
 // ── Animación ────────────────────────────────────────────────────────────────
-const molangCache = new Map();
-function molang(expr) {
-    if (typeof expr === 'number') return () => expr;
-    if (molangCache.has(expr)) return molangCache.get(expr);
-    let js = String(expr).toLowerCase()
-        .replace(/\b(query|q)\.(anim_time|life_time)\b/g, 't')
-        .replace(/\b(query|q)\.[a-z_]+/g, '0')
-        .replace(/\b(variable|v|temp|t|context|c)\.[a-z_]+/g, m => (m === 't' ? m : '0'))
-        .replace(/math\.sin\(/g, 'S(').replace(/math\.cos\(/g, 'C(')
-        .replace(/math\.random(_integer)?\(/g, 'R(').replace(/math\.clamp\(/g, 'K(').replace(/math\.lerp\(/g, 'L(')
-        .replace(/math\.pi/g, 'Math.PI').replace(/math\.(abs|floor|ceil|round|sqrt|min|max|pow|exp|atan2|atan|asin|acos)\(/g, 'Math.$1(')
-        .replace(/math\.mod\(/g, 'M(')
-        .replace(/;\s*$/, '').replace(/return\s+/g, '');
-    let fn;
-    try {
-        const f = new Function('t', 'S', 'C', 'R', 'K', 'L', 'M', `return (${js});`);
-        const S = a => Math.sin(a * D2R), C = a => Math.cos(a * D2R), R = (a, b) => (a + b) / 2,
-            K = (v, a, b) => Math.min(Math.max(v, a), b), L = (a, b, k) => a + (b - a) * k, M = (a, b) => a % b;
-        f(0, S, C, R, K, L, M);
-        fn = t => { const v = f(t, S, C, R, K, L, M); return Number.isFinite(v) ? v : 0; };
-    } catch { fn = () => 0; }
-    molangCache.set(expr, fn);
-    return fn;
+// Pistas de los artículos: [t, x, y, z, suave, ...]; la misma interpolación (lineal o catmull-rom) que el mod
+function muestra(f, t) {
+    const ult = f.length / 5 - 1;
+    let i = 0; while (i < ult && f[(i + 1) * 5] < t) i++;
+    if (i === ult || t <= f[0]) { const k = t <= f[0] ? 0 : ult * 5; return [f[k + 1], f[k + 2], f[k + 3]]; }
+    const a = i * 5, b = a + 5, k = (t - f[a]) / Math.max(f[b] - f[a], 1e-6);
+    const suave = f[a + 4] || f[b + 4], p0 = i > 0 ? a - 5 : a, p3 = i + 1 < ult ? b + 5 : b;
+    return [1, 2, 3].map(j => {
+        const q = f[p0 + j], u = f[a + j], v = f[b + j], w = f[p3 + j];
+        return suave ? 0.5 * (2 * u + (v - q) * k + (2 * q - 5 * u + 4 * v - w) * k * k + (3 * u - q - 3 * v + w) * k * k * k) : u + (v - u) * k;
+    });
 }
-const vec = (val, t) => {
-    if (Array.isArray(val)) return val.map(x => molang(x)(t));
-    const s = molang(val)(t); return [s, s, s];
-};
-function canal(ch, t) {
-    if (ch == null) return null;
-    if (Array.isArray(ch) || typeof ch !== 'object') return vec(ch, t);
-    const ks = Object.keys(ch).map(Number).sort((a, b) => a - b);
-    const get = (k, lado) => { let v = ch[String(k)] ?? ch[k.toFixed(2)] ?? ch[Object.keys(ch).find(x => Number(x) === k)]; if (v && !Array.isArray(v) && typeof v === 'object') v = v.vector ?? v[lado] ?? v.post ?? v.pre; return vec(v, t); };
-    if (t <= ks[0]) return get(ks[0], 'pre');
-    if (t >= ks[ks.length - 1]) return get(ks[ks.length - 1], 'post');
-    let i = 0; while (ks[i + 1] < t) i++;
-    const a = get(ks[i], 'post'), b = get(ks[i + 1], 'pre'), k = (t - ks[i]) / (ks[i + 1] - ks[i]);
-    return a.map((x, j) => x + (b[j] - x) * k);
-}
-
-function aplicarBedrock(an, grupos, t) {
-    const len = an.l || 0;
-    const tt = len ? (an.loop ? t % len : Math.min(t, len)) : t;
+// segundos dentro de la animación: las de una sola vez se repiten tras una pausa
+const instante = (an, t, quieto) => !an.l ? 0 : an.loop ? t % an.l : Math.min(quieto ? t : t % (an.l + 1.2), an.l);
+// suma una animación a la pose (los huesos parten del reposo)
+function sumar(an, grupos, t) {
     for (const nombre in an.b) {
-        const g = grupos[nombre] || grupos[alias(nombre) || ''];
+        const g = grupos[nombre];
         if (!g) continue;
-        const ch = an.b[nombre];
-        const r = canal(ch.rotation, tt), p = canal(ch.position, tt), s = canal(ch.scale, tt);
-        if (r) { g.rotation.x = g.userData.rot0.x - r[0] * D2R; g.rotation.y = g.userData.rot0.y - r[1] * D2R; g.rotation.z = g.userData.rot0.z + r[2] * D2R; }
-        if (p) g.position.set(g.userData.pos0.x - p[0], g.userData.pos0.y + p[1], g.userData.pos0.z + p[2]);
-        if (s) g.scale.set(s[0] || 1e-4, s[1] || 1e-4, s[2] || 1e-4);
+        const { r, p, s } = an.b[nombre];
+        if (r) { const [x, y, z] = muestra(r, t); g.rotation.x -= x * D2R; g.rotation.y -= y * D2R; g.rotation.z += z * D2R; }
+        if (p) { const [x, y, z] = muestra(p, t); g.position.x -= x; g.position.y += y; g.position.z += z; }
+        if (s) { const [x, y, z] = muestra(s, t); g.scale.x *= x || 1e-4; g.scale.y *= y || 1e-4; g.scale.z *= z || 1e-4; }
     }
-}
-
-// Emotecraft (emote json v3)
-const EASE = {
-    linear: k => k, constant: () => 0,
-    easeinsine: k => 1 - Math.cos(k * Math.PI / 2), easeoutsine: k => Math.sin(k * Math.PI / 2), easeinoutsine: k => -(Math.cos(Math.PI * k) - 1) / 2,
-    easeinquad: k => k * k, easeoutquad: k => 1 - (1 - k) ** 2, easeinoutquad: k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2,
-    easeincubic: k => k ** 3, easeoutcubic: k => 1 - (1 - k) ** 3, easeinoutcubic: k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2,
-};
-function prepEmote(em) {
-    const pistas = {};
-    for (const mv of em.moves || []) {
-        for (const parte in mv) {
-            if (['tick', 'easing', 'turn'].includes(parte) || typeof mv[parte] !== 'object') continue;
-            for (const eje in mv[parte]) {
-                const k = parte + '.' + eje;
-                (pistas[k] ||= []).push({ t: mv.tick, v: mv[parte][eje], e: (mv.easing || 'linear').toLowerCase() });
-            }
-        }
-    }
-    for (const k in pistas) pistas[k].sort((a, b) => a.t - b.t);
-    return { ...em, pistas, deg: em.degrees === true || em.degrees === 'true' };
-}
-function valorPista(p, tick) {
-    if (tick <= p[0].t) return p[0].t === 0 ? p[0].v : p[0].v * (tick / p[0].t);
-    for (let i = 0; i < p.length - 1; i++) {
-        if (tick < p[i + 1].t) {
-            const k = (tick - p[i].t) / (p[i + 1].t - p[i].t);
-            return p[i].v + (p[i + 1].v - p[i].v) * (EASE[p[i + 1].e] || EASE.linear)(k);
-        }
-    }
-    return p[p.length - 1].v;
-}
-const PARTE = { head: 'head', torso: 'body', rightArm: 'rightArm', leftArm: 'leftArm', rightLeg: 'rightLeg', leftLeg: 'leftLeg' };
-function aplicarEmote(em, grupos, raizJugador, t) {
-    const fin = Number(em.endTick) || 20, vuelta = Number(em.returnTick) || 0;
-    let tick = t * 20;
-    if (em.isLoop === true || em.isLoop === 'true') { if (tick > fin) tick = vuelta + ((tick - vuelta) % Math.max(1, fin - vuelta)); }
-    else tick = tick % (Number(em.stopTick) || fin + 10);
-    const val = (parte, eje) => { const p = em.pistas[parte + '.' + eje]; return p ? valorPista(p, tick) : 0; };
-    const ang = v => em.deg ? v * D2R : v;
-    for (const parte in PARTE) {
-        const g = grupos[PARTE[parte]]; if (!g) continue;
-        g.rotation.set(-ang(val(parte, 'pitch')), -ang(val(parte, 'yaw')), ang(val(parte, 'roll')), 'ZYX');
-        g.position.set(g.userData.pos0.x - val(parte, 'x'), g.userData.pos0.y - val(parte, 'y'), g.userData.pos0.z + val(parte, 'z'));
-    }
-    raizJugador.position.set(-val('body', 'x') * 16, -val('body', 'y') * 16, val('body', 'z') * 16);
-    raizJugador.rotation.set(-ang(val('body', 'pitch')), -ang(val('body', 'yaw')), ang(val('body', 'roll')), 'ZYX');
 }
 
 // ── Escena ───────────────────────────────────────────────────────────────────
-const ANCLA_CAT = { sombreros: 'head', vestimenta: 'body', auras: null, paracaidas: null };
+const ANCLA_CAT = { sombreros: 'head', vestimenta: 'torso', auras: null, paracaidas: null };
 const VISTA_ESPALDA = new Set(['alas', 'capas', 'mochilas', 'paracaidas']);
 export const vistaEspalda = (cat, id = '') => VISTA_ESPALDA.has(cat) || /^gluteos_/.test(id);
 const CABEZA = /sombrero|peluca|gorro|casco|corona|helmet|head|cabeza|tiara|ushanka|orejeras|astas|gafas|aureola/i;
@@ -325,24 +295,33 @@ export class Visor {
             id ? cargarModelo(id) : null,
         ]);
         const skinTex = await cargarTextura(skin);
-        const usaSkin = /^(busto|gluteos)_/.test(id || '');
-        const tex = usaSkin ? await cargarTextura(skin) : mod?.t ? await cargarTextura(`${BASE}texturas/${id}.png`) : null;
+        const usaSkin = /^(busto|gluteos)_|^peluche_mini_tu$/.test(id || '');
+        const tex = usaSkin ? await cargarTextura(skin) : mod?.t ? await cargarTextura(`${BASE}texturas/${id}.png?v=2`) : null;
+        const brillo = !usaSkin && mod?.g ? await cargarTextura(`${BASE}texturas/${id}_g.png?v=2`) : null;
         if (token !== this._token) return;
+        // texturas animadas: la tira vertical, un fotograma a la vista
+        this.tiras = [[tex, usaSkin ? 1 : mod?.fr?.[0] || 1], [brillo, mod?.g || 1]].filter(([x, n]) => x && n > 1);
+        for (const [x, n] of this.tiras) { x.repeat.set(1, 1 / n); x.offset.set(0, (n - 1) / n); }
+        // se elige como en el launcher: reposo (o la primera) y, al cambiar de skin, la que ya estaba puesta
+        const previa = this.id === id ? this.sel : null;
+        this.id = id; this.anims = mod?.ans || {};
+        const nombres = this.animaciones();
+        this.sel = nombres.includes(previa) ? previa : nombres.includes('idle') ? 'idle' : nombres[0];
 
         this.contenido.clear(); this.contenido.position.set(0, 0, 0);
         this.mod = mod; this.cat = cat;
         const jugador = new THREE.Group(); this.jugador = jugador;
         this.contenido.add(jugador);
         const slim = esSlim(img);
-        const grupos = construir(rigJugador(slim), 64, 64, material(skinTex, { side: THREE.FrontSide }), g => jugador.add(g));
+        const rig = rigJugador(slim), piel = material(skinTex);
+        const grupos = construir(rig, 64, 64, piel, g => jugador.add(g));
         this.grupos = grupos;
-        // el jugador siempre visible por fuera
-        grupos.body.traverse(o => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
+        this.nudos = rig.filter(b => b.dobla).map(b => articular(grupos, b, piel));
 
-        this.cosm = {};
+        this.cosm = {}; this.enMano = null;
         if (mod && mod.k === 'capa' && tex) {
             const capa = construir([{ n: 'capa', pv: [0, 24, 2.5], r: [-8, 180, 0], c: [{ o: [-5, 8, 2], s: [10, 16, 1], u: [0, 0] }] }], 64, 32, material(tex), g => {
-                const a = new THREE.Group(); a.position.copy(grupos.body.userData.pivot).negate(); a.add(g); g.position.copy(g.userData.pivot); grupos.body.add(a);
+                const a = new THREE.Group(); a.position.copy(grupos.torso.userData.pivot).negate(); a.add(g); g.position.copy(g.userData.pivot); grupos.torso.add(a);
             });
             this.cosm = capa;
         } else if (mod?.b?.length) {
@@ -354,7 +333,7 @@ export class Visor {
             const enMano = new THREE.Group();
             if (k === 'mano') {
                 // Mismo agarre que el visor del launcher (model_scene.dart, item_display thirdperson_righthand)
-                const arm = grupos.rightArm, bow = cat === 'arcos';
+                const arm = grupos.right_arm, bow = cat === 'arcos';
                 enMano.position.set(slim ? 0.5 : 1, slim ? -10 : -10.5, -0.5);
                 if (bow) {
                     enMano.rotation.set(40 * D2R, -90 * D2R, 90 * D2R, 'XYZ');
@@ -364,10 +343,11 @@ export class Visor {
                     enMano.scale.setScalar(mod.b[0]?.n === 'baston' ? 0.409 : 0.53);
                 }
                 arm.add(enMano);
+                if (bow) this.enMano = enMano;
                 if (pose) arm.userData.rot0 = new THREE.Euler((bow ? 45 : 22) * D2R, 0, 0, 'ZYX');
             }
             const anclar = (g, b) => {
-                const a = alias(b.n);
+                const a = k !== 'emote' && alias(b.n);   // los accesorios de un emote van sueltos: su animación ya sigue al cuerpo
                 const pv = g.userData.pivot;
                 let padre, offset;
                 if (a && grupos[a]) { padre = grupos[a]; offset = grupos[a].userData.pivot; }
@@ -375,7 +355,7 @@ export class Visor {
                 else if (k === 'mascota') { padre = sueltos; offset = new THREE.Vector3(-15, 0, 4); }
                 else if (k === 'emote' || anclaCat === null) { padre = sueltos; offset = new THREE.Vector3(); }
                 else {
-                    const dest = anclaCat || (CABEZA.test(b.n) || CABEZA.test(id) && cat !== 'vestimenta' ? 'head' : 'body');
+                    const dest = anclaCat || (CABEZA.test(b.n) || CABEZA.test(id) && cat !== 'vestimenta' ? 'head' : 'torso');
                     const destino = cat === 'vestimenta' && CABEZA.test(id) ? 'head' : dest;
                     padre = grupos[destino]; offset = grupos[destino].userData.pivot;
                 }
@@ -383,30 +363,59 @@ export class Visor {
                 g.position.copy(pv); a2.add(g);
             };
             this.cosm = construir(mod.b, mod.tw, mod.th, mat, anclar);
-            // arcos en reposo: sin flecha cargada ni estela (como en el juego)
-            if (cat === 'arcos') for (const n in this.cosm) if (n.startsWith('fx_') || n === 'flecha') this.cosm[n].visible = false;
+            // Mini-Tú: brazos de 3 px con skin fina y de 4 con la clásica
+            for (const n in this.cosm) { const fino = n.endsWith('_slim'); if (fino !== slim && (fino || this.cosm[n + '_slim'])) this.cosm[n].removeFromParent(); }
+            if (brillo) {
+                // lo que brilla se pinta encima a plena luz con sus colores (sumado sobre la luz del visor salía blanco)
+                const luz = new THREE.MeshBasicMaterial({ map: brillo, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+                for (const g of Object.values(this.cosm)) { const m = g.children.find(o => o.isMesh); if (m) g.add(new THREE.Mesh(m.geometry, luz)); }
+            }
             if (k === 'mascota') sueltos.position.set(0, 0, 0);
         }
-        this.emote = mod?.em ? prepEmote(mod.em) : null;
-        this.anim = mod?.an || null;
         this.vistaEspalda = vistaEspalda(cat, id);
         if (this.vistaEspalda && this.auto) this.yaw = Math.PI + 0.5;
         else if (this.auto) this.yaw = 0.45;
-        this._encuadre(true, this.duracion() ? Array.from({ length: 9 }, (_, i) => this.duracion() * i / 8) : [0.35]);
+        this._encuadre(true, this._muestras());
         this.render(0.35, true);
     }
 
-    // segundos que dura la animación del artículo (0 si no tiene)
+    // las que se pueden elegir (el aura va siempre encima; la recarga es un estado del juego)
+    animaciones() { return Object.keys(this.anims || {}).filter(n => n !== 'aura' && n !== 'recarga'); }
+    elegir(nombre) {
+        this.sel = nombre; this.t0 = performance.now();
+        this._encuadre(true, this._muestras());
+    }
+    _muestras() { return this.duracion() ? Array.from({ length: 9 }, (_, i) => this.duracion() * i / 8) : [0.35]; }
+
+    // segundos que dura la animación elegida (0 si no tiene)
     duracion() {
-        if (this.emote) return (Number(this.emote.stopTick) || Number(this.emote.endTick) || 20) / 20;
-        if (this.anim) return this.anim.l || 2;
-        return 0;
+        const an = this.anims?.[this.sel] || this.anims?.aura;
+        return an ? an.l || 2 : 0;
     }
     // tiempo "representativo" para la miniatura
     tiempoFoto() {
-        if (this.emote) return (Number(this.emote.endTick) || 20) / 20 * 0.45;
-        if (this.anim) return this.anim.loop === false ? (this.anim.l || 1) : (this.anim.l || 1) * 0.4;
-        return 0.4;
+        const an = this.anims?.[this.sel] || this.anims?.aura;
+        if (this.cat === 'emotes' && an) return this._poseDeFoto(an);
+        return an ? (an.l || 1) * (an.loop === false ? 1 : 0.4) : 0.4;
+    }
+
+    // la tarjeta de un emote: con sus objetos a la vista (la mayor superficie, no solo la pieza que más dura) y,
+    // entre esos instantes, la pose más expresiva
+    _poseDeFoto(an) {
+        const area = (this.mod.b || []).map(b => [this.cosm[b.n], (b.c || []).reduce((a, { s: [x, y, z] }) => a + x * y + y * z + x * z, 0)]);
+        const puntos = [];
+        for (let t = 0; t < an.l; t += 0.05) {
+            this.posar(t, true);
+            let vista = 0, energia = 0;
+            for (const [g, a] of area) { let k = a; for (let h = g; h && h !== this.contenido; h = h.parent) k *= Math.min(Math.abs(h.scale.x), 1); vista += k; }
+            for (const [n, c] of Object.entries(an.b)) if (this.grupos[n]) {
+                if (c.r) energia += Math.hypot(...muestra(c.r, t));
+                if (c.p) energia += Math.hypot(...muestra(c.p, t)) * 4;
+            }
+            puntos.push({ t, vista, energia });
+        }
+        const min = Math.max(...puntos.map(q => q.vista)) * 0.7;
+        return puntos.filter(q => q.vista >= min).reduce((a, q) => q.energia > a.energia ? q : a, { t: 0, energia: -1 }).t;
     }
 
     // caja que cubre el modelo en todos los instantes dados
@@ -435,35 +444,48 @@ export class Visor {
     posar(t, quieto) {
         const g = this.grupos;
         this.tUltimo = t;
-        for (const n in g) { g[n].rotation.copy(g[n].userData.rot0); g[n].position.copy(g[n].userData.pos0); }
-        this.jugador.position.set(0, 0, 0); this.jugador.rotation.set(0, 0, 0);
-        const dur = this.duracion();
-        // animaciones de una sola vez: se repiten con una pausa
-        if (dur && (this.emote ? !(this.emote.isLoop === true || this.emote.isLoop === 'true') : this.anim.loop === false) && !quieto) t = t % (dur + 1.2);
-        if (this.emote) aplicarEmote(this.emote, g, this.jugador, t);
-        else if (!quieto) {
-            g.rightArm.rotation.z += Math.sin(t * 1.1) * 0.04 + 0.04;
-            g.leftArm.rotation.z -= Math.sin(t * 1.1) * 0.04 + 0.04;
-            g.rightArm.rotation.x += Math.cos(t * 0.9) * 0.03;
-            g.leftArm.rotation.x -= Math.cos(t * 0.9) * 0.03;
+        for (const h of [...Object.values(g), ...Object.values(this.cosm)]) { h.rotation.copy(h.userData.rot0); h.position.copy(h.userData.pos0); h.scale.set(1, 1, 1); }
+        const an = this.anims?.[this.sel], aura = this.anims?.aura;
+        if (this.cat === 'emotes') {
+            if (an) sumar(an, g, instante(an, t, quieto));
+        } else {
+            if (!quieto) {
+                g.right_arm.rotation.z += Math.sin(t * 1.1) * 0.04 + 0.04;
+                g.left_arm.rotation.z -= Math.sin(t * 1.1) * 0.04 + 0.04;
+                g.right_arm.rotation.x += Math.cos(t * 0.9) * 0.03;
+                g.left_arm.rotation.x -= Math.cos(t * 0.9) * 0.03;
+            }
+            // el jugador acompaña como en el visor del launcher: anda, corre o tensa el arco
+            const paso = { caminar: 35, correr: 60 }[this.sel];
+            if (paso && an?.l) {
+                const v = Math.sin(t / an.l * 2 * Math.PI) * paso * D2R;
+                g.right_arm.rotation.x -= v; g.left_arm.rotation.x += v; g.right_leg.rotation.x += v; g.left_leg.rotation.x -= v;
+            }
         }
-        if (this.anim) {
-            const todos = { ...this.cosm };
-            for (const n in g) if (!todos[n]) todos[n] = g[n];
-            aplicarBedrock(this.anim, todos, t);
-        }
+        const tensa = this.cat === 'arcos' && this.sel === 'tensar';
+        if (tensa) { g.right_arm.rotation.x = 90 * D2R; g.left_arm.rotation.x = 90 * D2R; g.left_arm.rotation.z = 25 * D2R; }
+        if (this.enMano) this.enMano.rotation.x = tensa ? 0 : 40 * D2R;
+        if (aura) sumar(aura, this.cosm, instante(aura, t, quieto));
+        if (an) sumar(an, this.cosm, instante(an, t, quieto));
+        this.nudos.forEach(doblar);
+        // arcos: la flecha cargada solo se ve tensando; la estela y el impacto son de la flecha que vuela
+        if (this.cat === 'arcos') for (const n in this.cosm) if (n.startsWith('fx_') || n === 'flecha') this.cosm[n].visible = n === 'flecha' && tensa;
     }
 
     render(t, quieto) {
         if (!this.grupos) return;
         this.posar(t, quieto);
+        const frame = quieto || !this.mod?.fr ? 0 : Math.floor(t * 20 / this.mod.fr[1]);
+        for (const [x, n] of this.tiras || []) x.offset.y = (n - 1 - frame % n) / n;
         if (this.auto && !quieto) this.yaw += 0.006;
         this.mundo.rotation.y = Math.PI + this.yaw;
         this.renderer.render(this.scene, this.camera);
     }
 
     // miniatura estática (para las tarjetas)
-    foto(t = this.tiempoFoto(), tipo = 'image/webp', calidad = 0.9) {
+    foto(t, tipo = 'image/webp', calidad = 0.9) {
+        if (this.cat === 'alas' && this.anims.planeo) this.sel = 'planeo';   // desplegadas, como las tarjetas del launcher
+        t ??= this.tiempoFoto();
         this._encuadre(true, [t]);
         this.render(t, true);
         return this.canvas.toDataURL(tipo, calidad);

@@ -61,7 +61,7 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const esNuevo = i => i.nota.startsWith('Nuevo');
 const esPase = i => i.precio === null;
 const temporada = i => /navid|año nuevo|invierno/i.test(i.nota);
-const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=4`;
+const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=5`;
 const coin = `<img class="fxt-coin" src="${BASE}foxcoin.png" alt="" width="16" height="16">`;
 
 function precio(i, grande) {
@@ -116,7 +116,7 @@ async function pintarSkins() {
 }
 function cambiarSkin(s) {
     skin = s; localStorage.setItem('fxt-skin', s);
-    document.querySelectorAll('.fxt-skin').forEach(b => b.setAttribute('aria-checked', b.dataset.skin === s));
+    document.querySelectorAll('.fxt-skin[data-skin]').forEach(b => b.setAttribute('aria-checked', b.dataset.skin === s));
     document.querySelectorAll('.fxt-card-pic img, .fxt-art img').forEach(im => { if (im.dataset.id) im.src = img(im.dataset.id); });
     if (visor && actual) visor.mostrar({ skin: `${BASE}skins/${skin}.png?v=3`, id: actual.id, cat: actual.cat });
 }
@@ -308,6 +308,7 @@ async function vistaItem(id) {
             <canvas id="fxtCanvas" aria-label="Vista 3D de ${esc(i.nombre)} sobre tu personaje"></canvas>
             <span class="fxt-stage-floor"></span>
             <span class="fxt-stage-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg> Arrastra para girar</span>
+            <div class="fxt-stage-anims" role="radiogroup" aria-label="Animación"></div>
             <div class="fxt-stage-skins">${SKINS.map(s => `<button type="button" class="fxt-skin fxt-skin--sm" data-skin="${s.id}" aria-checked="${s.id === skin}">${s.nombre}</button>`).join('')}</div>
         </div>
         <aside class="fxt-buy">
@@ -333,12 +334,21 @@ async function vistaItem(id) {
     ${col ? fila(`Completa el look · ${col.name}`, look) : ''}
     ${fila(`Más ${(CAT_NOMBRE[i.cat] || '').toLowerCase()}`, misma.slice(0, 20), `#/c/${i.cat}`)}`;
 
-    const { Visor } = await import('./visor.js?v=3');
+    const { Visor } = await import('./visor.js?v=4');
     if (actual !== i) return;
     if (visor) visor.destruir();
-    visor = new Visor(document.getElementById('fxtCanvas'));
-    visor.mostrar({ skin: `${BASE}skins/${skin}.png?v=3`, id: i.id, cat: i.cat });
+    const v = visor = new Visor(document.getElementById('fxtCanvas'));
+    await v.mostrar({ skin: `${BASE}skins/${skin}.png?v=3`, id: i.id, cat: i.cat });
+    if (visor !== v) return;
+    const nombres = v.animaciones();
+    if (nombres.length > 1) vista.querySelector('.fxt-stage-anims').innerHTML = nombres
+        .map(n => `<button type="button" class="fxt-skin fxt-skin--sm" role="radio" data-anim="${n}" aria-checked="${n === v.sel}">${ANIM[n] || n}</button>`).join('');
 }
+const ANIM = {
+    idle: 'Reposo', caminar: 'Caminar', move: 'Caminar', correr: 'Correr', agacharse: 'Agacharse', vuelo: 'Vuelo', planeo: 'Planeo', equipar: 'Equipar',
+    ataque: 'Ataque', atacar: 'Atacar', habilidad: 'Habilidad', saludo: 'Saludo', feliz: 'Feliz', sentado: 'Sentado', dormir: 'Dormir', muerte: 'Muerte',
+    mochila: 'Plegado', abrir: 'Abrir', abierta: 'Abierta', cerrar: 'Cerrar', soltar: 'Soltar', escudo: 'Escudo', tensar: 'Tensar', disparo: 'Disparo',
+};
 
 function ruta() {
     const h = decodeURIComponent(location.hash.slice(1) || '/');
@@ -363,7 +373,11 @@ addEventListener('hashchange', () => {
 vista.addEventListener('click', e => {
     const b = e.target.closest('.fxt-arrow');
     if (b) { const row = b.closest('.fxt-sec').querySelector('.fxt-row'); row.scrollBy({ left: row.clientWidth * 0.85 * b.dataset.dir, behavior: 'smooth' }); return; }
-    const s = e.target.closest('.fxt-skin'); if (s) cambiarSkin(s.dataset.skin);
+    const s = e.target.closest('.fxt-skin');
+    if (s?.dataset.anim) {
+        visor.elegir(s.dataset.anim);
+        s.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === s));
+    } else if (s) cambiarSkin(s.dataset.skin);
 });
 vista.addEventListener('change', e => { if (e.target.id === 'fxtSort') { orden = e.target.value; ruta(); } });
 
