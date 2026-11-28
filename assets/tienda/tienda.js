@@ -61,7 +61,7 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const esNuevo = i => i.nota.startsWith('Nuevo');
 const esPase = i => i.precio === null;
 const temporada = i => /navid|año nuevo|invierno/i.test(i.nota);
-const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=7`;
+const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=8`;
 const coin = `<img class="fxt-coin" src="${BASE}foxcoin.png" alt="" width="16" height="16">`;
 
 function precio(i, grande) {
