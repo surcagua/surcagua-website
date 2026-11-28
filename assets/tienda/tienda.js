@@ -21,6 +21,7 @@ if (!SKINS.some(s => s.id === skin)) skin = SKINS[0].id;
 const RAR = { comun: 'Común', raro: 'Raro', epico: 'Épico', legendario: 'Legendario' };
 const RAR_ORDEN = { comun: 0, raro: 1, epico: 2, legendario: 3 };
 const DESC = {
+    armaduras: 'El set completo de casco, peto, grebas y botas: se consigue y se lleva entero, nunca por piezas.',
     alas: 'Alas animadas en tu espalda. Las ven todos los jugadores con Foxium.',
     armas: 'Cambia cómo se ve tu arma en la mano, sin tocar cómo funciona.',
     arcos: 'Un arco con efectos propios al tensar y al disparar.',
@@ -37,6 +38,7 @@ const DESC = {
 const ICON = {
     destacados: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     novedades: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    armaduras: '<path d="M12 3 5 6v5c0 4.6 2.9 8.3 7 10 4.1-1.7 7-5.4 7-10V6z"/>',
     alas: '<path d="M12 8c-3-4-7-5-10-4 1 4 4 7 10 8"/><path d="M12 8c3-4 7-5 10-4-1 4-4 7-10 8"/><path d="M12 8v12"/>',
     armas: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/>',
     arcos: '<path d="M5 3c8 3 12 9 12 18"/><path d="M5 3v18h12"/><path d="m11 11 9-9M17 2h3v3"/>',
@@ -59,7 +61,7 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const esNuevo = i => i.nota.startsWith('Nuevo');
 const esPase = i => i.precio === null;
 const temporada = i => /navid|año nuevo|invierno/i.test(i.nota);
-const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=3`;
+const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=4`;
 const coin = `<img class="fxt-coin" src="${BASE}foxcoin.png" alt="" width="16" height="16">`;
 
 function precio(i, grande) {
@@ -121,7 +123,7 @@ function cambiarSkin(s) {
 document.getElementById('fxtSkins').addEventListener('click', e => { const b = e.target.closest('.fxt-skin'); if (b) cambiarSkin(b.dataset.skin); });
 
 const NAV = [['destacados', 'Destacados', '#/'], ['novedades', 'Novedades', '#/c/novedades'], 'sep',
-    ...CATS.map(([k, n]) => [k, k === 'hombro' ? 'Peluches' : n.replace('Skins de armas', 'Armas').replace('Arcos con efectos', 'Arcos'), `#/c/${k}`]),
+    ...CATS.map(([k, n]) => [k, k === 'hombro' ? 'Peluches' : n.replace('Arcos con efectos', 'Arcos'), `#/c/${k}`]),
     'sep', ['colecciones', 'Colecciones', '#/colecciones']];
 document.getElementById('fxtCats').innerHTML = NAV.map(n => n === 'sep' ? '<span class="fxt-cats-sep"></span>' :
     `<a class="fxt-cat" href="${n[2]}" data-k="${n[0]}">${svg(n[0])}<span>${n[1]}</span></a>`).join('');
@@ -331,7 +333,7 @@ async function vistaItem(id) {
     ${col ? fila(`Completa el look · ${col.name}`, look) : ''}
     ${fila(`Más ${(CAT_NOMBRE[i.cat] || '').toLowerCase()}`, misma.slice(0, 20), `#/c/${i.cat}`)}`;
 
-    const { Visor } = await import('./visor.js?v=2');
+    const { Visor } = await import('./visor.js?v=3');
     if (actual !== i) return;
     if (visor) visor.destruir();
     visor = new Visor(document.getElementById('fxtCanvas'));

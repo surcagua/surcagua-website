@@ -122,7 +122,7 @@ function rigJugador(slim) {
 }
 const ALIAS = {
     head: 'head', armorhead: 'head', helmet: 'head',
-    body: 'body', torso: 'body', armorbody: 'body', chestplate: 'body',
+    body: 'body', torso: 'body', armorbody: 'body', armorwaist: 'body', chestplate: 'body',
     rightarm: 'rightArm', right_arm: 'rightArm', armorrightarm: 'rightArm',
     leftarm: 'leftArm', left_arm: 'leftArm', armorleftarm: 'leftArm',
     rightleg: 'rightLeg', right_leg: 'rightLeg', armorrightleg: 'rightLeg', armorrightboot: 'rightLeg',
