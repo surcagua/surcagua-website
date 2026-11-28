@@ -296,13 +296,6 @@ body.light-mode .fxt-card { border-color: rgba(0,0,0,.12); box-shadow: 0 4px 0 r
 }
 .fxt-stage-skins { position: absolute; right: 14px; bottom: 14px; z-index: 2; display: flex; gap: 6px; }
 .fxt-skin--sm { padding: 7px 12px; font-size: 13px; }
-.fxt-stage-anims { position: absolute; left: 96px; right: 14px; top: 14px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.fxt-stage:has(.fxt-stage-anims button) canvas { top: 56px; height: calc(100% - 56px); }   /* el modelo, debajo de los botones */
-@media (max-width: 700px) {
-    .fxt-stage-anims { flex-wrap: nowrap; justify-content: safe flex-end; overflow-x: auto; scrollbar-width: none; }
-    .fxt-stage-anims button { flex: none; }
-    .fxt-stage:has(.fxt-stage-anims button) canvas { height: calc(100% - 110px); }   /* y por encima de los de skin */
-}
 .fxt-buy {
     display: flex; flex-direction: column; gap: 16px; padding: 26px; border-radius: 16px;
     background: var(--fxt-panel); border: 2px solid rgba(0,0,0,.4); box-shadow: 0 4px 0 rgba(0,0,0,.35);

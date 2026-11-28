@@ -64,7 +64,7 @@ function corners(face, a, b) {
         case 'east': return [[x2, y2, z2], [x2, y2, z1], [x2, y1, z2], [x2, y1, z1]];
         case 'west': return [[x1, y2, z1], [x1, y2, z2], [x1, y1, z1], [x1, y1, z2]];
         case 'up': return [[x1, y2, z1], [x2, y2, z1], [x1, y2, z2], [x2, y2, z2]];
-        case 'down': return [[x1, y1, z1], [x2, y1, z1], [x1, y1, z2], [x2, y1, z2]];
+        case 'down': return [[x1, y1, z2], [x2, y1, z2], [x1, y1, z1], [x2, y1, z1]];   // como el juego y el launcher
     }
 }
 const NORMAL = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
@@ -302,11 +302,11 @@ export class Visor {
         // texturas animadas: la tira vertical, un fotograma a la vista
         this.tiras = [[tex, usaSkin ? 1 : mod?.fr?.[0] || 1], [brillo, mod?.g || 1]].filter(([x, n]) => x && n > 1);
         for (const [x, n] of this.tiras) { x.repeat.set(1, 1 / n); x.offset.set(0, (n - 1) / n); }
-        // se elige como en el launcher: reposo (o la primera) y, al cambiar de skin, la que ya estaba puesta
-        const previa = this.id === id ? this.sel : null;
+        // quieto, como en el launcher: reposo (o planeo, o la primera); en marcha pasan todas por turno, desde la primera
+        if (this.id !== id) this.t0 = performance.now();
         this.id = id; this.anims = mod?.ans || {};
         const nombres = this.animaciones();
-        this.sel = nombres.includes(previa) ? previa : nombres.includes('idle') ? 'idle' : nombres[0];
+        this.sel = ['idle', 'planeo'].find(n => nombres.includes(n)) || nombres[0];
 
         this.contenido.clear(); this.contenido.position.set(0, 0, 0);
         this.mod = mod; this.cat = cat;
@@ -379,19 +379,31 @@ export class Visor {
         this.render(0.35, true);
     }
 
-    // las que se pueden elegir (el aura va siempre encima; la recarga es un estado del juego)
-    animaciones() { return Object.keys(this.anims || {}).filter(n => n !== 'aura' && n !== 'recarga'); }
-    elegir(nombre) {
-        this.sel = nombre; this.t0 = performance.now();
-        this._encuadre(true, this._muestras());
+    // las que se muestran, en el orden en que pasan (el aura va siempre encima; la recarga es un estado del juego)
+    animaciones() {
+        const n = Object.keys(this.anims || {}).filter(x => x !== 'aura' && x !== 'recarga');
+        const p = n.indexOf('planeo'), a = n.indexOf('abrir');
+        if (p >= 0 && a > p) { n.splice(p, 1); n.splice(a, 0, 'planeo'); }   // paracaídas: se abre y luego planea
+        return n;
     }
-    _muestras() { return this.duracion() ? Array.from({ length: 9 }, (_, i) => this.duracion() * i / 8) : [0.35]; }
+    // una tras otra y en bucle: las que se repiten, vueltas enteras durante 2,8 s o más; las de una vez, y una pausa
+    _turno(t) {
+        const n = this.animaciones();
+        if (n.length < 2) return t;
+        const dura = x => { const { l, loop } = this.anims[x], v = l || 2; return loop ? Math.ceil(2.8 / v) * v : v + 1; };
+        let k = t % n.reduce((s, x) => s + dura(x), 0);
+        for (const x of n) { this.sel = x; if (k < dura(x)) break; k -= dura(x); }
+        return k;
+    }
+    // las poses que debe abarcar la cámara: 9 de cada animación, para que no se mueva al pasar de una a otra
+    _muestras() {
+        const n = this.animaciones();
+        return (n.length ? n : [this.sel]).flatMap(x => {
+            const an = this.anims[x] || this.anims.aura;
+            return an ? Array.from({ length: 9 }, (_, i) => [x, (an.l || 2) * i / 8]) : [[x, 0.35]];
+        });
+    }
 
-    // segundos que dura la animación elegida (0 si no tiene)
-    duracion() {
-        const an = this.anims?.[this.sel] || this.anims?.aura;
-        return an ? an.l || 2 : 0;
-    }
     // tiempo "representativo" para la miniatura
     tiempoFoto() {
         const an = this.anims?.[this.sel] || this.anims?.aura;
@@ -418,17 +430,19 @@ export class Visor {
         return puntos.filter(q => q.vista >= min).reduce((a, q) => q.energia > a.energia ? q : a, { t: 0, energia: -1 }).t;
     }
 
-    // caja que cubre el modelo en todos los instantes dados
-    _encuadre(recalc, tiempos) {
+    // caja que cubre el modelo en todas las tomas [animación, segundo]
+    _encuadre(recalc, tomas) {
         if (!this.grupos) return;
         if (recalc || !this.caja) {
             const r = this.mundo.rotation.y; this.mundo.rotation.y = 0;
             this.contenido.position.set(0, 0, 0);
             const box = new THREE.Box3();
-            for (const t of tiempos || [this.tUltimo ?? 0.35]) {
-                this.posar(t, true); this.mundo.updateMatrixWorld(true);
+            const antes = this.sel;
+            for (const [x, t] of tomas || [[antes, this.tUltimo ?? 0.35]]) {
+                this.sel = x; this.posar(t, true); this.mundo.updateMatrixWorld(true);
                 this.contenido.traverseVisible(o => { if (o.isMesh) box.expandByObject(o, true); });
             }
+            this.sel = antes;
             const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
             this.contenido.position.set(-c.x, 0, -c.z);
             this.mundo.rotation.y = r;
@@ -465,7 +479,7 @@ export class Visor {
         const tensa = this.cat === 'arcos' && this.sel === 'tensar';
         if (tensa) { g.right_arm.rotation.x = 90 * D2R; g.left_arm.rotation.x = 90 * D2R; g.left_arm.rotation.z = 25 * D2R; }
         if (this.enMano) this.enMano.rotation.x = tensa ? 0 : 40 * D2R;
-        if (aura) sumar(aura, this.cosm, instante(aura, t, quieto));
+        if (aura) sumar(aura, this.cosm, instante(aura, quieto ? t : this.reloj ?? t, quieto));   // sigue sola entre turnos
         if (an) sumar(an, this.cosm, instante(an, t, quieto));
         this.nudos.forEach(doblar);
         // arcos: la flecha cargada solo se ve tensando; la estela y el impacto son de la flecha que vuela
@@ -474,8 +488,10 @@ export class Visor {
 
     render(t, quieto) {
         if (!this.grupos) return;
-        this.posar(t, quieto);
         const frame = quieto || !this.mod?.fr ? 0 : Math.floor(t * 20 / this.mod.fr[1]);
+        this.reloj = t;
+        if (!quieto) t = this._turno(t);
+        this.posar(t, quieto);
         for (const [x, n] of this.tiras || []) x.offset.y = (n - 1 - frame % n) / n;
         if (this.auto && !quieto) this.yaw += 0.006;
         this.mundo.rotation.y = Math.PI + this.yaw;
@@ -486,7 +502,7 @@ export class Visor {
     foto(t, tipo = 'image/webp', calidad = 0.9) {
         if (this.cat === 'alas' && this.anims.planeo) this.sel = 'planeo';   // desplegadas, como las tarjetas del launcher
         t ??= this.tiempoFoto();
-        this._encuadre(true, [t]);
+        this._encuadre(true, [[this.sel, t]]);
         this.render(t, true);
         return this.canvas.toDataURL(tipo, calidad);
     }
