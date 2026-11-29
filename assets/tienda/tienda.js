@@ -333,7 +333,7 @@ async function vistaItem(id) {
     ${col ? fila(`Completa el look · ${col.name}`, look) : ''}
     ${fila(`Más ${(CAT_NOMBRE[i.cat] || '').toLowerCase()}`, misma.slice(0, 20), `#/c/${i.cat}`)}`;
 
-    const { Visor } = await import('./visor.js?v=5');
+    const { Visor } = await import('./visor.js?v=6');
     if (actual !== i) return;
     if (visor) visor.destruir();
     visor = new Visor(document.getElementById('fxtCanvas'));

@@ -19,7 +19,7 @@ function cargarTextura(url) {
 }
 const modCache = new Map();
 export function cargarModelo(id) {
-    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=2`).then(r => r.json()));
+    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=3`).then(r => r.json()));
     return modCache.get(id);
 }
 
@@ -340,7 +340,10 @@ export class Visor {
                     enMano.scale.setScalar(0.88);
                 } else {
                     enMano.rotation.set(-(90 - 35) * D2R, -90 * D2R, 0, 'XYZ');
-                    enMano.scale.setScalar(mod.b[0]?.n === 'baston' ? 0.409 : 0.53);
+                    // como en el juego: nunca más pequeña que la de diamante que reemplaza (las herramientas, que la de hierro)
+                    const ys = mod.b.flatMap(b => (b.c || []).flatMap(c => [c.o[1], c.o[1] + c.s[1]]));
+                    const minimo = (/_(pico|hacha|pala|azada)(_|$)/.test(id) ? 15.3 : 17.4) / (Math.max(...ys) - Math.min(...ys));
+                    enMano.scale.setScalar(mod.b[0]?.n === 'baston' ? 0.409 : Math.max(0.53, minimo));
                 }
                 arm.add(enMano);
                 if (bow) this.enMano = enMano;
