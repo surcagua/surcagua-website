@@ -1840,3 +1840,14 @@ body.sfx-page .sfx-hero::before { -webkit-mask-image: linear-gradient(#000 35%, 
 body.sfx-page .sfx-hero::after { display: none; }
 body.sfx-page .sfx-cta { background: radial-gradient(70% 55% at 25% 0%, rgba(47,94,56,.75) 0%, transparent 70%); }
 body.sfx-page.light-mode .sfx-cta { background: radial-gradient(70% 55% at 25% 0%, rgba(207,227,191,.75) 0%, transparent 70%); }
+
+/* ═══════════════════════════════════════════
+   APPS PAGE — móviles y escritorio
+═══════════════════════════════════════════ */
+.apps-section { padding-bottom: 64px; }
+.apps-section .section-header { margin-bottom: 24px; }
+#movil, #escritorio, #notchmate { scroll-margin-top: 64px; }
+.notch-download .desktop-promo-inner { max-width: 880px; }
+.notch-download .hero-desk-carousel { aspect-ratio: 16 / 10 !important; }
+.sfx-next-copy .sfx-cta-pill { display: inline-block; margin-top: 28px; }
+.screenshots-container.landscape .screenshot-image { width: min(520px, 74vw); height: auto; aspect-ratio: 16 / 10; }

@@ -227,6 +227,8 @@
                 tabs.forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
                 document.querySelectorAll('.sf-panel').forEach(p => p.hidden = p.id !== 'panel-' + tab.dataset.tab);
             }));
+            const linked = tabs.find(t => '#' + t.dataset.tab === location.hash);
+            if (linked) { linked.click(); document.getElementById('sf').scrollIntoView(); }
         })();
     </script>
 </body>

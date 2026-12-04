@@ -1,6 +1,9 @@
 // ─── BASE PATH (set via data-base attribute on <script> tag) ──
 const BASE = (document.currentScript && document.currentScript.getAttribute('data-base')) || '';
 
+// Numbered screenshots: <dir>/1.jpg … <dir>/<count>.jpg
+const shots = (dir, count) => Array.from({ length: count }, (_, i) => `${BASE}${dir}/${i + 1}.jpg`);
+
 // ─── DESKTOP CAROUSEL STATE (modal) ──────────────────────
 let _deskCurrent = 0;
 let _deskTotal   = 0;
@@ -75,23 +78,12 @@ const apps = [
         category: 'Música y Creatividad',
         logo: BASE + 'assets/soundforia/logo.png',
         iconBg: 'linear-gradient(135deg, #ec4899, #db2777)',
-        screenshots: [
-            BASE + 'assets/soundforia/capturas/1.png',
-            BASE + 'assets/soundforia/capturas/2.png',
-            BASE + 'assets/soundforia/capturas/3.png',
-            BASE + 'assets/soundforia/capturas/4.png',
-            BASE + 'assets/soundforia/capturas/5.png',
-            BASE + 'assets/soundforia/capturas/6.png',
-            BASE + 'assets/soundforia/capturas/7.png',
-            BASE + 'assets/soundforia/capturas/8.png',
-            BASE + 'assets/soundforia/capturas/9.png',
-            BASE + 'assets/soundforia/capturas/10.png'
-        ],
-        rating: 5.0, version: '1.0.9', size: '87.6 MB', ageRating: '4+',
+        screenshots: shots('assets/soundforia/capturas', 10),
+        rating: 5.0, version: '1.0.14', size: '89.7 MB', ageRating: '4+',
         developer: 'Jean Carlo Emi Flores Cerrato',
         releaseDate: 'Mayo 2026',
-        compatibility: 'iPhone · iPad · Mac (M1+) · Apple Vision',
-        minOS: 'iOS 15.0+',
+        compatibility: 'iPhone · iPad · Mac (M1+) · Apple Vision · Apple Watch',
+        minOS: 'iOS 15.5+',
         platforms: ['iOS'],
         desktopScreenshots: [
             BASE + 'assets/soundforia/escritorio/1.png',
@@ -130,9 +122,12 @@ const apps = [
             'Transposición automática de tonalidades',
             'Organización por setlists y categorías',
             'Compartir repertorio con la banda (hasta 5 miembros gratis)',
-            'Modo presentación pantalla completa'
+            'Modo presentación pantalla completa',
+            'Chat de equipo con notificaciones',
+            'Metrónomo en Apple Watch',
+            'Tu ensayo en la Dynamic Island y la pantalla de bloqueo del iPhone'
         ],
-        techInfo: 'Desarrollada con Flutter. Compatible con iOS 15+, iPadOS 15+, macOS 12+ (chip M1) y visionOS 1.0+. Requiere conexión a internet para sincronización en la nube.'
+        techInfo: 'Desarrollada con Flutter. Compatible con iOS 15.5+, iPadOS 15.5+, macOS 12.4+ (chip M1), visionOS 1.0+ y watchOS 10+. Requiere conexión a internet para sincronización en la nube.'
     },
     {
         id: 'lovelyn',
@@ -142,22 +137,11 @@ const apps = [
         category: 'Relaciones y Parejas',
         logo: BASE + 'assets/lovelyn/lovelyn.png',
         iconBg: 'linear-gradient(135deg, #f43f5e, #e11d48)',
-        screenshots: [
-            BASE + 'assets/lovelyn/capturas/1.png',
-            BASE + 'assets/lovelyn/capturas/2.png',
-            BASE + 'assets/lovelyn/capturas/3.png',
-            BASE + 'assets/lovelyn/capturas/4.png',
-            BASE + 'assets/lovelyn/capturas/5.png',
-            BASE + 'assets/lovelyn/capturas/6.png',
-            BASE + 'assets/lovelyn/capturas/7.png',
-            BASE + 'assets/lovelyn/capturas/8.png',
-            BASE + 'assets/lovelyn/capturas/9.png',
-            BASE + 'assets/lovelyn/capturas/10.png'
-        ],
-        rating: 5.0, version: '1.0.4', size: '201.5 MB', ageRating: '12+',
+        screenshots: shots('assets/lovelyn/capturas', 9),
+        rating: 5.0, version: '1.0.8', size: '156.5 MB', ageRating: '13+',
         developer: 'Jean Carlo Emi Flores Cerrato',
         releaseDate: 'Agosto 2026',
-        compatibility: 'iPhone · iPad',
+        compatibility: 'iPhone · iPad · Mac (M1+) · Apple Vision · Apple Watch',
         minOS: 'iOS 16.0+',
         platforms: ['iOS'],
         inAppPurchases: [
@@ -177,9 +161,106 @@ const apps = [
             'Mini-juegos para parejas',
             'Línea de tiempo de la relación',
             'Recordatorios de fechas especiales',
-            'Tema personalizable con fotos de pareja'
+            'Tema personalizable con fotos de pareja',
+            'Pregunta del Día para responder en pareja',
+            'En tu Apple Watch, la Dynamic Island y la pantalla de bloqueo'
         ],
         techInfo: 'Desarrollada con Flutter y Firebase. Compatible con iOS 16+. Sincronización en tiempo real entre dispositivos con encriptación de datos.'
+    },
+    {
+        id: 'foxium-app',
+        available: true,
+        storeUrl: 'https://apps.apple.com/us/app/foxium-tienda-y-mapa/id6826108556',
+        name: 'Foxium: Tienda y Mapa',
+        category: 'Entretenimiento',
+        logo: BASE + 'assets/foxium-app/logo.jpg',
+        iconBg: 'linear-gradient(135deg, #fb923c, #f59e0b)',
+        screenshots: shots('assets/foxium-app/capturas', 9),
+        rating: 0, version: '1.0', size: '70.6 MB', ageRating: '4+',
+        developer: 'Jean Carlo Emi Flores Cerrato',
+        releaseDate: 'Noviembre 2026',
+        compatibility: 'iPhone · iPad',
+        minOS: 'iOS 15.0+',
+        platforms: ['iOS'],
+        inAppPurchases: [
+            'Puñado de FoxCoins — $1.99',
+            'Bolsita de FoxCoins — $4.99',
+            'Pack Inicio — $4.99',
+            'Cofre de FoxCoins — $9.99',
+            'Verificado StarFox — $9.99',
+            'Baúl de FoxCoins — $19.99',
+            'Tesoro de FoxCoins — $49.99',
+            'Leyenda — $99.99'
+        ],
+        shortDesc: 'La app de la comunidad Foxium: cosméticos en 3D, pase de batalla, mapa en vivo y amigos desde tu iPhone.',
+        description: 'La app para los jugadores del servidor: compra cosméticos, mira tu mundo en el mapa en vivo, sube en el pase de batalla y conecta con tus amigos desde tu iPhone. No es un producto oficial de Minecraft; no está aprobada ni asociada con Mojang ni con Microsoft.',
+        features: [
+            'Tienda con más de 100 cosméticos vistos en 3D',
+            'Ofertas del día, combos, lista de deseos y regalos',
+            'Racha diaria y recarga de FoxCoins',
+            'Mapa en vivo de tu mundo',
+            'Pase de batalla con recompensas gratuitas y premium',
+            'Amigos, muro y comentarios, con reporte y bloqueo'
+        ],
+        techInfo: 'Inicio de sesión con tu cuenta de Minecraft a través de Microsoft. Puedes borrar tu cuenta desde tu Perfil. Las FoxCoins solo se usan dentro del servidor.'
+    },
+
+    // ── Escritorio ──
+    {
+        id: 'notchmate',
+        type: 'desktop',
+        available: true,
+        name: 'NotchMate',
+        category: 'Productividad',
+        logo: BASE + 'assets/notchmate/logo.png',
+        iconBg: 'linear-gradient(135deg, #fd9a8a, #f56f89)',
+        screenshots: shots('assets/notchmate/capturas', 4),
+        downloadUrl: 'https://www.dropbox.com/scl/fi/asoviz9uzigqj35tc8r73/NotchMate-1.0.dmg?rlkey=znmixibmwv12cle9mmlmgp48t&st=s52dxixc&dl=1',
+        status: 'Descarga directa',
+        version: '1.0', size: '1.6 MB',
+        developer: 'Jean Carlo Emi Flores Cerrato',
+        releaseDate: 'Diciembre 2026',
+        compatibility: 'Mac con Apple Silicon o Intel',
+        minOS: 'macOS 14+',
+        platforms: ['macOS'],
+        shortDesc: 'Convierte el notch de tu Mac en un centro de control: música, reuniones, archivos y espejo.',
+        description: 'NotchMate pone a mano, en el notch de tu Mac, lo que usas todo el día. Pasa el cursor y controla tu música, revisa tu agenda, únete a tu próxima videollamada, guarda archivos para AirDrop o revisa tu imagen en el espejo. Sin cuentas, anuncios ni analítica.',
+        features: [
+            'Controla Spotify y Apple Music desde el notch',
+            'Calendario con botón para unirte a Zoom, Meet, Teams, Webex y FaceTime',
+            'Aviso 5 minutos antes de tus videollamadas',
+            'Bandeja de archivos con envío por AirDrop',
+            'Espejo con la cámara antes de una llamada',
+            'Batería, Liquid Glass y varias pantallas',
+            'Español e inglés'
+        ],
+        techInfo: 'App nativa en Swift. Los controles de música necesitan la app de escritorio de Spotify o Apple Music. Liquid Glass requiere macOS 26 o posterior. NotchMate no está afiliada a Spotify ni a Apple.'
+    },
+    {
+        id: 'soundforia-proyector',
+        type: 'desktop',
+        available: true,
+        name: 'Soundforia Proyector',
+        category: 'Música y Creatividad',
+        logo: BASE + 'assets/soundforia/logo.png',
+        iconBg: 'linear-gradient(135deg, #ec4899, #db2777)',
+        pageUrl: 'soundforia/index.html#proyector',
+        status: 'Versión 1.0.3',
+        platforms: ['Windows', 'macOS'],
+        shortDesc: 'Proyecta letras, acordes y versículos en vivo durante tu servicio, desde tu computadora.'
+    },
+    {
+        id: 'foxium-launcher',
+        type: 'desktop',
+        available: true,
+        name: 'Foxium Launcher',
+        category: 'Juegos',
+        logo: BASE + 'assets/foxium-app/logo.jpg',
+        iconBg: 'linear-gradient(135deg, #fb923c, #f59e0b)',
+        pageUrl: 'foxium/index.html',
+        status: 'Próximamente',
+        platforms: ['Windows', 'macOS'],
+        shortDesc: 'El launcher de Minecraft que instala, actualiza y lanza el juego por ti, con mods, shaders y mapas.'
     }
 ];
 
@@ -594,14 +675,17 @@ function renderAppCard(app) {
     const badges = app.platforms.map(p =>
         `<span class="platform-badge ${p === 'Android' ? 'android' : ''}">${p}</span>`
     ).join('');
-    const ratingDisplay = app.rating > 0 ? `${STAR_SVG}${app.rating.toFixed(1)}` : `${STAR_SVG}Nuevo`;
-    const clickAttr = app.available ? `onclick="openModal('${app.id}')"` : '';
+    const ratingDisplay = app.status ? app.status
+        : app.rating > 0 ? `${STAR_SVG}${app.rating.toFixed(1)}` : `${STAR_SVG}Nuevo`;
+    const tag = app.pageUrl ? 'a' : 'div';
+    const clickAttr = app.pageUrl ? `href="${BASE}${app.pageUrl}"`
+        : app.available ? `onclick="openModal('${app.id}')"` : '';
     const cardClass = app.available ? 'app-card' : 'app-card coming-soon';
     const soonOverlay = !app.available
         ? `<div class="app-card-soon"><span class="app-card-soon-label">Próximamente</span></div>`
         : '';
     return `
-        <div class="${cardClass}" ${clickAttr}>
+        <${tag} class="${cardClass}" ${clickAttr}>
             ${soonOverlay}
             <div class="app-card-header">
                 <div class="app-icon" style="background:${app.iconBg};">
@@ -617,23 +701,25 @@ function renderAppCard(app) {
                 <div class="app-rating">${ratingDisplay}</div>
                 <div class="app-platform">${badges}</div>
             </div>
-        </div>`;
+        </${tag}>`;
 }
 
 // ─── INIT APPS ────────────────────────────────────────
 function initApps() {
     const homeGrid  = document.getElementById('homeAppsGrid');
-    const allGrid   = document.getElementById('allAppsGrid');
+    const mobileGrid  = document.getElementById('mobileAppsGrid');
+    const desktopGrid = document.getElementById('desktopAppsGrid');
     const appSelect = document.getElementById('app');
     const heroBento = document.getElementById('heroBento');
 
     if (homeGrid) homeGrid.innerHTML = apps.map(renderAppCard).join('');
-    if (allGrid)  allGrid.innerHTML  = apps.map(renderAppCard).join('');
+    if (mobileGrid)  mobileGrid.innerHTML  = apps.filter(a => a.type !== 'desktop').map(renderAppCard).join('');
+    if (desktopGrid) desktopGrid.innerHTML = apps.filter(a => a.type === 'desktop').map(renderAppCard).join('');
 
     if (document.getElementById('heroDesktopCarousel')) initHeroDesktop();
 
     if (heroBento) {
-        const availableApps = apps.filter(a => a.available);
+        const availableApps = apps.filter(a => a.available && !a.pageUrl);
         heroBento.innerHTML = `
             <div class="hero-carousel-track">
                 ${availableApps.map((app, i) => `
@@ -693,7 +779,9 @@ function openModal(appId) {
     document.getElementById('modalStats').innerHTML = `
         <div class="modal-stat"><div class="val">${app.size || '—'}</div><div class="lbl">Tamaño</div></div>
         <div class="modal-stat"><div class="val">v${app.version}</div><div class="lbl">Versión</div></div>
-        <div class="modal-stat"><div class="val">${app.ageRating || '4+'}</div><div class="lbl">Edad</div></div>`;
+        ${app.type === 'desktop'
+            ? `<div class="modal-stat"><div class="val">${app.minOS}</div><div class="lbl">Sistema</div></div>`
+            : `<div class="modal-stat"><div class="val">${app.ageRating || '4+'}</div><div class="lbl">Edad</div></div>`}`;
 
     const screenshotsSection = document.getElementById('screenshotsSection');
     if (app.screenshots && app.screenshots.length > 0) {
@@ -704,7 +792,7 @@ function openModal(appId) {
             <div class="modal-screenshots" id="modalScreenshots">
                 <button class="screenshot-nav prev" onclick="scrollScreenshots('prev')" aria-label="Anterior">${CHEVRON_LEFT}</button>
                 <button class="screenshot-nav next" onclick="scrollScreenshots('next')" aria-label="Siguiente">${CHEVRON_RIGHT}</button>
-                <div class="screenshots-container" id="screenshotsContainer">
+                <div class="screenshots-container${app.type === 'desktop' ? ' landscape' : ''}" id="screenshotsContainer">
                     ${app.screenshots.map((src, i) =>
                         `<div class="screenshot-wrapper">
                             <img src="${src}" alt="${app.name} ${i+1}" class="screenshot-image" onclick="openLightbox(${i})">
@@ -759,6 +847,12 @@ function openModal(appId) {
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
                     App Store
                 </a>`;
+        } else if (app.downloadUrl) {
+            headerActionEl.innerHTML =
+                `<a href="${app.downloadUrl}" class="btn btn-primary btn-store-header" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="5 12 12 19 19 12"/></svg>
+                    Descargar
+                </a>`;
         } else {
             headerActionEl.innerHTML = '';
         }
@@ -783,13 +877,19 @@ function closeModalOutside(e) {
 // ─── SCREENSHOTS ──────────────────────────────────────
 function scrollScreenshots(dir) {
     const c = document.getElementById('screenshotsContainer');
-    if (c) c.scrollBy({ left: dir === 'prev' ? -196 : 196, behavior: 'smooth' });
+    if (c) c.scrollBy({ left: dir === 'prev' ? -screenshotStep(c) : screenshotStep(c), behavior: 'smooth' });
+}
+
+// Distance between two screenshots: portrait (phone) and landscape (desktop) differ.
+function screenshotStep(container) {
+    const first = container.querySelector('.screenshot-wrapper');
+    return first ? first.offsetWidth + 16 : 196;
 }
 
 function updateScreenshotCounter() {
     const c       = document.getElementById('screenshotsContainer');
     const counter = document.getElementById('screenshotCounter');
-    if (c && counter) counter.textContent = Math.round(c.scrollLeft / 196) + 1;
+    if (c && counter) counter.textContent = Math.round(c.scrollLeft / screenshotStep(c)) + 1;
 }
 
 // ─── LIGHTBOX ─────────────────────────────────────────
