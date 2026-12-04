@@ -1735,7 +1735,8 @@ body.light-mode .sfx-hero::after {
     background: linear-gradient(150deg, #f6c453 0%, #f0a845 45%, #e8853a 100%);
     color: #15130f;
 }
-.sfx-next-copy { position: relative; z-index: 1; max-width: 640px; }
+/* Bottom space belongs to the text: the crew is absolute, so a tall block would otherwise touch the edge. */
+.sfx-next-copy { position: relative; z-index: 1; max-width: 640px; padding-bottom: 72px; }
 .sfx-next-eyebrow { display: block; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #3b2a12; margin-bottom: 22px; }
 .sfx-next h2 {
     font-family: var(--font-display); font-weight: 700;
@@ -1784,6 +1785,7 @@ body.light-mode .sfx-cta-crew { filter: none; }
 
 @media (max-width: 980px) {
     .sfx-next { min-height: 0; padding: 80px 24px 0; }
+    .sfx-next-copy { padding-bottom: 0; } /* the crew follows in flow, with its own margin */
     .sfx-next-crew { position: static; display: block; width: 100%; margin-top: 36px; }
     .sfx-cta { padding-top: 80px; }
 }
