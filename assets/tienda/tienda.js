@@ -61,7 +61,7 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const esNuevo = i => i.nota.startsWith('Nuevo');
 const esPase = i => i.precio === null;
 const temporada = i => /navid|año nuevo|invierno/i.test(i.nota);
-const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=8`;
+const img = (id, s = skin) => `${BASE}cards/${s}/${id}.webp?v=9`;
 const coin = `<img class="fxt-coin" src="${BASE}foxcoin.png" alt="" width="16" height="16">`;
 
 function precio(i, grande) {
@@ -333,7 +333,7 @@ async function vistaItem(id) {
     ${col ? fila(`Completa el look · ${col.name}`, look) : ''}
     ${fila(`Más ${(CAT_NOMBRE[i.cat] || '').toLowerCase()}`, misma.slice(0, 20), `#/c/${i.cat}`)}`;
 
-    const { Visor } = await import('./visor.js?v=6');
+    const { Visor } = await import('./visor.js?v=7');
     if (actual !== i) return;
     if (visor) visor.destruir();
     visor = new Visor(document.getElementById('fxtCanvas'));

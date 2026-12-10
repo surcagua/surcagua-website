@@ -19,7 +19,7 @@ function cargarTextura(url) {
 }
 const modCache = new Map();
 export function cargarModelo(id) {
-    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=3`).then(r => r.json()));
+    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=4`).then(r => r.json()));
     return modCache.get(id);
 }
 
@@ -216,7 +216,7 @@ function construir(bones, tw, th, mat, anclar) {
 // Pistas de los artículos: [t, x, y, z, suave, ...]; la misma interpolación (lineal o catmull-rom) que el mod
 function muestra(f, t) {
     const ult = f.length / 5 - 1;
-    let i = 0; while (i < ult && f[(i + 1) * 5] < t) i++;
+    let i = 0, fin = ult; while (i < fin) { const m = (i + fin) >> 1; if (f[(m + 1) * 5] < t) i = m + 1; else fin = m; }
     if (i === ult || t <= f[0]) { const k = t <= f[0] ? 0 : ult * 5; return [f[k + 1], f[k + 2], f[k + 3]]; }
     const a = i * 5, b = a + 5, k = (t - f[a]) / Math.max(f[b] - f[a], 1e-6);
     const suave = f[a + 4] || f[b + 4], p0 = i > 0 ? a - 5 : a, p3 = i + 1 < ult ? b + 5 : b;
@@ -296,8 +296,8 @@ export class Visor {
         ]);
         const skinTex = await cargarTextura(skin);
         const usaSkin = /^(busto|gluteos)_|^peluche_mini_tu$/.test(id || '');
-        const tex = usaSkin ? await cargarTextura(skin) : mod?.t ? await cargarTextura(`${BASE}texturas/${id}.png?v=2`) : null;
-        const brillo = !usaSkin && mod?.g ? await cargarTextura(`${BASE}texturas/${id}_g.png?v=2`) : null;
+        const tex = usaSkin ? await cargarTextura(skin) : mod?.t ? await cargarTextura(`${BASE}texturas/${id}.png?v=3`) : null;
+        const brillo = !usaSkin && mod?.g ? await cargarTextura(`${BASE}texturas/${id}_g.png?v=3`) : null;
         if (token !== this._token) return;
         // texturas animadas: la tira vertical, un fotograma a la vista
         this.tiras = [[tex, usaSkin ? 1 : mod?.fr?.[0] || 1], [brillo, mod?.g || 1]].filter(([x, n]) => x && n > 1);
@@ -492,11 +492,12 @@ export class Visor {
     render(t, quieto) {
         if (!this.grupos) return;
         const frame = quieto || !this.mod?.fr ? 0 : Math.floor(t * 20 / this.mod.fr[1]);
-        this.reloj = t;
+        const t0 = this.reloj = t;
         if (!quieto) t = this._turno(t);
         this.posar(t, quieto);
         for (const [x, n] of this.tiras || []) x.offset.y = (n - 1 - frame % n) / n;
-        if (this.auto && !quieto) this.yaw += 0.006;
+        if (this.auto && !quieto) this.yaw += 0.36 * Math.min(t0 - (this.tGiro ?? t0), 0.1);   // por segundo, no por fotograma: en pantallas de 120 Hz giraba al doble
+        this.tGiro = t0;
         this.mundo.rotation.y = Math.PI + this.yaw;
         this.renderer.render(this.scene, this.camera);
     }
