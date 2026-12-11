@@ -19,7 +19,7 @@ function cargarTextura(url) {
 }
 const modCache = new Map();
 export function cargarModelo(id) {
-    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=4`).then(r => r.json()));
+    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=5`).then(r => r.json()));
     return modCache.get(id);
 }
 
@@ -296,8 +296,8 @@ export class Visor {
         ]);
         const skinTex = await cargarTextura(skin);
         const usaSkin = /^(busto|gluteos)_|^peluche_mini_tu$/.test(id || '');
-        const tex = usaSkin ? await cargarTextura(skin) : mod?.t ? await cargarTextura(`${BASE}texturas/${id}.png?v=3`) : null;
-        const brillo = !usaSkin && mod?.g ? await cargarTextura(`${BASE}texturas/${id}_g.png?v=3`) : null;
+        const tex = usaSkin ? await cargarTextura(skin) : mod?.t ? await cargarTextura(`${BASE}texturas/${id}.png?v=4`) : null;
+        const brillo = !usaSkin && mod?.g ? await cargarTextura(`${BASE}texturas/${id}_g.png?v=4`) : null;
         if (token !== this._token) return;
         // texturas animadas: la tira vertical, un fotograma a la vista
         this.tiras = [[tex, usaSkin ? 1 : mod?.fr?.[0] || 1], [brillo, mod?.g || 1]].filter(([x, n]) => x && n > 1);
