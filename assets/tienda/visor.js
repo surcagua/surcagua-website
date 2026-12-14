@@ -19,7 +19,7 @@ function cargarTextura(url) {
 }
 const modCache = new Map();
 export function cargarModelo(id) {
-    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=7`).then(r => r.json()));
+    if (!modCache.has(id)) modCache.set(id, fetch(`${BASE}modelos/${id}.json?v=8`).then(r => r.json()));
     return modCache.get(id);
 }
 
