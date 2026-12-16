@@ -92,7 +92,9 @@ function geometriaHueso(cubes, bonePivot, tw, th) {
             const base = pos.length / 3;
             const cs = corners(face, a, b);
             const n = tmp.set(...NORMAL[face]).applyMatrix3(nm).normalize().toArray();
-            const uvc = [[uv[0], uv[1]], [uv[2], uv[1]], [uv[0], uv[3]], [uv[2], uv[3]]];
+            // un pelo hacia dentro (como el launcher): el borde exacto de la isla puede caer en el téxel de al lado
+            const du = Math.sign(uv[2] - uv[0]) * 0.02, dv = Math.sign(uv[3] - uv[1]) * 0.02;
+            const uvc = [[uv[0] + du, uv[1] + dv], [uv[2] - du, uv[1] + dv], [uv[0] + du, uv[3] - dv], [uv[2] - du, uv[3] - dv]];
             for (let i = 0; i < 4; i++) {
                 tmp.set(...cs[i]).applyMatrix4(m);
                 pos.push(tmp.x - bonePivot.x, tmp.y - bonePivot.y, tmp.z - bonePivot.z);
@@ -182,8 +184,20 @@ function esSlim(img) {
     return x.getImageData(54, 20, 1, 1).data[3] === 0;
 }
 
+// Con antialias el píxel del borde de una cara se colorea con la UV interpolada fuera del triángulo: toma el color de lo que
+// la textura tenga al lado (costuras de puntos, sobre todo en las mascotas de bloque, con las islas pegadas). `centroid` la deja dentro.
+function centroide(m) {
+    const dentro = s => s.replace('varying vec2 vMapUv;', 'centroid varying vec2 vMapUv;');
+    m.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader.replace('#include <uv_pars_vertex>', dentro(THREE.ShaderChunk.uv_pars_vertex));
+        sh.fragmentShader = sh.fragmentShader.replace('#include <uv_pars_fragment>', dentro(THREE.ShaderChunk.uv_pars_fragment));
+    };
+    m.customProgramCacheKey = () => 'centroide';
+    return m;
+}
+
 function material(tex, opts = {}) {
-    return new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, ...opts });
+    return centroide(new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, ...opts }));
 }
 
 // construye huesos (Bedrock) dentro de `raiz`; `anclar(hueso)` decide el padre de cada raíz
@@ -370,7 +384,7 @@ export class Visor {
             for (const n in this.cosm) { const fino = n.endsWith('_slim'); if (fino !== slim && (fino || this.cosm[n + '_slim'])) this.cosm[n].removeFromParent(); }
             if (brillo) {
                 // lo que brilla se pinta encima a plena luz con sus colores (sumado sobre la luz del visor salía blanco)
-                const luz = new THREE.MeshBasicMaterial({ map: brillo, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+                const luz = centroide(new THREE.MeshBasicMaterial({ map: brillo, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
                 for (const g of Object.values(this.cosm)) { const m = g.children.find(o => o.isMesh); if (m) g.add(new THREE.Mesh(m.geometry, luz)); }
             }
             if (k === 'mascota') sueltos.position.set(0, 0, 0);
