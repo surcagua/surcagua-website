@@ -339,7 +339,12 @@ export class Visor {
             });
             this.cosm = capa;
         } else if (mod?.b?.length) {
-            const mat = material(tex);
+            // auras que van por capas de luz: el contorno (cajas que solo se ven por dentro) y el resplandor (huesos fondo_*, con alfa)
+            const soloLuz = cat === 'auras' && mod.b.some(b => b.n.startsWith('fondo_'));
+            const contorno = cat === 'auras' && mod.b.some(b => b.n === 'armorBody');
+            const mat = soloLuz || contorno
+                ? centroide(new THREE.MeshBasicMaterial({ map: tex, transparent: soloLuz, alphaTest: contorno ? 0.5 : 0, depthWrite: contorno, side: THREE.FrontSide }))
+                : material(tex);
             const k = mod.k;
             const anclaCat = ANCLA_CAT[cat];
             const sueltos = new THREE.Group(); // objetos que no siguen al cuerpo
@@ -380,9 +385,14 @@ export class Visor {
                 g.position.copy(pv); a2.add(g);
             };
             this.cosm = construir(mod.b, mod.tw, mod.th, mat, anclar);
+            // contorno con brazos finos: el lado de fuera, 1 px más adentro (como el mod)
+            if (contorno && slim) for (const n of ['armorRightArm', 'armorLeftArm']) {
+                const pos = this.cosm[n]?.children.find(o => o.isMesh)?.geometry.attributes.position;
+                for (let i = 0; i < (pos?.count || 0); i++) { const x = pos.getX(i); if (Math.abs(x) > 2) pos.setX(i, x - Math.sign(x)); }
+            }
             // Mini-Tú: brazos de 3 px con skin fina y de 4 con la clásica
             for (const n in this.cosm) { const fino = n.endsWith('_slim'); if (fino !== slim && (fino || this.cosm[n + '_slim'])) this.cosm[n].removeFromParent(); }
-            if (brillo) {
+            if (brillo && !soloLuz && !contorno) {
                 // lo que brilla se pinta encima a plena luz con sus colores (sumado sobre la luz del visor salía blanco)
                 const luz = centroide(new THREE.MeshBasicMaterial({ map: brillo, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
                 for (const g of Object.values(this.cosm)) { const m = g.children.find(o => o.isMesh); if (m) g.add(new THREE.Mesh(m.geometry, luz)); }
