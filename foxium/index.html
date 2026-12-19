@@ -130,7 +130,9 @@
                     <button class="desk-dot" onclick="goHeroDesktopSlide(10)" aria-label="Vista 11"></button>
                 </div>
 
-                <a href="#descargar" class="btn-win-dl">
+                <a href="https://www.dropbox.com/scl/fi/6rw6jq25uiddxwv2kb1u3/Foxium-Client-0.2.4-Windows.exe?rlkey=nmh8mp6eoe53mdeobofbv7dh4&amp;st=d6x272ww&amp;dl=1"
+                   download="Foxium-Client-0.2.4-Windows.exe"
+                   class="btn-win-dl">
                     <span class="win-shimmer"></span>
                     <span class="win-icon">
                         <svg width="22" height="22" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -145,9 +147,11 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="5 12 12 19 19 12"/></svg>
                     </span>
                 </a>
-                <p class="desk-dl-meta">Foxium Launcher &nbsp;·&nbsp; Windows 10 / 11 &nbsp;·&nbsp; 64-bit</p>
+                <p class="desk-dl-meta">Foxium Launcher 0.2.4 &nbsp;·&nbsp; Windows 10 / 11 &nbsp;·&nbsp; 64-bit</p>
 
-                <a href="#descargar" class="btn-mac-dl">
+                <a href="https://www.dropbox.com/scl/fi/ugu0ugaxpmg4vsuhilxno/Foxium-Client-0.2.4-macOS.dmg?rlkey=1fzz6o1f8dds53y9peuiyxp5o&amp;st=3r8i6w33&amp;dl=1"
+                   download="Foxium-Client-0.2.4-macOS.dmg"
+                   class="btn-mac-dl">
                     <span class="mac-shimmer"></span>
                     <span class="mac-icon">
                         <svg width="20" height="20" viewBox="0 0 814 1000" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
@@ -159,7 +163,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="5 12 12 19 19 12"/></svg>
                     </span>
                 </a>
-                <p class="desk-dl-meta">Foxium Launcher &nbsp;·&nbsp; macOS 11+</p>
+                <p class="desk-dl-meta">Foxium Launcher 0.2.4 &nbsp;·&nbsp; macOS 11+</p>
             </div>
         </section>
 
@@ -255,34 +259,6 @@
     <script src="../assets/js/main.js"></script>
     <script src="../assets/js/cielo.js?v=1"></script>
     <script data-base="../" src="../assets/js/apps.js"></script>
-    <script>
-        document.querySelectorAll('.btn-win-dl, .btn-mac-dl').forEach(btn => {
-            const label = btn.querySelector('.win-label, .mac-label');
-            const original = label.textContent;
-            const target = 'Próximamente';
-            const glyphs = '█▓▒░#%&@$?';
-            const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            let raf, timer;
-            btn.addEventListener('click', e => {
-                e.preventDefault();
-                cancelAnimationFrame(raf);
-                clearTimeout(timer);
-                btn.classList.remove('is-soon');
-                void btn.offsetWidth;
-                btn.classList.add('is-soon');
-                label.setAttribute('aria-live', 'polite');
-                const start = performance.now();
-                const step = now => {
-                    const t = (now - start) / 800;
-                    const solved = reduce ? target.length : Math.floor(t * target.length * 1.15);
-                    label.textContent = [...target].map((c, i) => i < solved ? c : glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
-                    if (solved < target.length) raf = requestAnimationFrame(step);
-                };
-                raf = requestAnimationFrame(step);
-                timer = setTimeout(() => { btn.classList.remove('is-soon'); label.textContent = original; }, 2600);
-            });
-        });
-    </script>
 
 </body>
 </html>
